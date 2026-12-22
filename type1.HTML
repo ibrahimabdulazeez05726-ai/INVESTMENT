@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compound: Invest</title>
+<style>
+  :root {
+    --paper: #f7f6f1;
+    --surface: #ffffff;
+    --ink: #13201a;
+    --ink-soft: #55625b;
+    --line: #e2e0d7;
+    --moss: #2d6a4f;
+    --moss-tint: #e6efe9;
+    --rust: #a8432a;
+    --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #101713;
+      --surface: #17211c;
+      --ink: #eef1ec;
+      --ink-soft: #9aa69f;
+      --line: #2a372f;
+      --moss: #7fc29f;
+      --moss-tint: #1d3028;
+      --rust: #f0957c;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  a { color: inherit; }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    font-size: clamp(30px, 4vw, 40px);
+    letter-spacing: -0.02em;
+    margin: 0 0 6px;
+  }
+  h2 { font-size: 15px; font-weight: 600; margin: 0 0 12px; }
+  :focus-visible { outline: 2px solid var(--moss); outline-offset: 2px; }
+  .muted { color: var(--ink-soft); margin: 0; }
+  .up { color: var(--moss); }
+  .down { color: var(--rust); }
+
+  /* Layout */
+  .app { display: grid; grid-template-columns: 200px 1fr; min-height: 100vh; }
+  .sidebar { border-right: 1px solid var(--line); padding: 28px 18px; }
+  .brand {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 24px;
+    font-weight: 500;
+    margin: 0 0 28px;
+  }
+  .nav a {
+    display: block;
+    padding: 8px 10px;
+    border-radius: 8px;
+    color: var(--ink-soft);
+    text-decoration: none;
+    margin-bottom: 2px;
+  }
+  .nav a:hover { background: var(--surface); color: var(--ink); }
+  main { padding: 32px clamp(18px, 4vw, 48px) 48px; min-width: 0; }
+
+  /* Pages: only one is shown at a time, based on the URL hash */
+  .page { display: none; }
+  .page:target,
+  body:not(:has(.page:target)) #overview { display: block; }
+
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+  .panel, .hero, .stat {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .panel { padding: 20px; }
+  .narrow { max-width: 520px; }
+
+  /* Hero */
+  .hero { padding: 28px; }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .value {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(44px, 7vw, 68px);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    margin: 6px 0 8px;
+  }
+  .actions { display: flex; gap: 8px; }
+  .chart { width: 100%; height: 180px; display: block; margin-top: 16px; }
+  .chart .line { fill: none; stroke: var(--moss); stroke-width: 2; stroke-linejoin: round; }
+  .chart .area { fill: var(--moss-tint); }
+  .chart .grid { stroke: var(--line); stroke-dasharray: 2 4; }
+
+  /* Buttons */
+  .btn {
+    display: inline-block;
+    text-decoration: none;
+    background: var(--ink);
+    color: var(--paper);
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .btn.ghost { background: none; color: var(--ink); border-color: var(--line); }
+  .btn:hover { opacity: 0.9; }
+  .primary {
+    background: var(--ink);
+    color: var(--paper);
+    border: 0;
+    border-radius: 8px;
+    padding: 12px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .primary:hover { opacity: 0.9; }
+  .back {
+    display: inline-block;
+    margin-bottom: 16px;
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-size: 14px;
+  }
+  .back:hover { color: var(--ink); }
+
+  /* Stats */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin: 16px 0 32px;
+  }
+  .stat { padding: 16px 18px; }
+  .stat dt { color: var(--ink-soft); font-size: 13px; }
+  .stat dd { margin: 4px 0 0; font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+  /* Lower section */
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td {
+    text-align: right;
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  th { font-weight: 500; color: var(--ink-soft); font-size: 13px; }
+  th:first-child, td:first-child { text-align: left; }
+  tr:last-child td { border-bottom: 0; }
+  .asset { display: flex; flex-direction: column; }
+  .asset small { color: var(--ink-soft); }
+
+  /* Forms */
+  .form { display: grid; gap: 14px; }
+  label { display: grid; gap: 4px; font-size: 13px; color: var(--ink-soft); }
+  input, select {
+    font: inherit;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    width: 100%;
+  }
+  .note { font-size: 12px; color: var(--ink-soft); margin-top: 24px; }
+
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+      padding: 14px 18px;
+    }
+    .brand { margin: 0; }
+    .nav { display: flex; gap: 4px; }
+    .nav a { margin: 0; }
+    .split { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <p class="brand">Compound</p>
+    <nav class="nav" aria-label="Main">
+      <a href="#overview">Overview</a>
+      <a href="#deposit">Deposit</a>
+      <a href="#withdraw">Withdraw</a>
+    </nav>
+  </aside>
+
+  <main>
+
+    <!-- OVERVIEW PAGE -->
+    <section class="page" id="overview">
+      <header class="top">
+        <div>
+          <h1>Good morning</h1>
+          <p class="muted">Here is how your money is growing.</p>
+        </div>
+        <p class="muted">Tuesday, December 22</p>
+      </header>
+
+      <div class="hero">
+        <div class="hero-top">
+          <div>
+            <p class="muted">Total portfolio value</p>
+            <p class="value">$7,959.20</p>
+            <p class="up" style="margin:0;font-weight:500">+$249.20 overall gain</p>
+          </div>
+          <div class="actions">
+            <a class="btn" href="#deposit">Deposit</a>
+            <a class="btn ghost" href="#withdraw">Withdraw</a>
+          </div>
+        </div>
+        <svg class="chart" viewBox="0 0 600 180" preserveAspectRatio="none" role="img" aria-label="Portfolio value over the past month">
+          <line class="grid" x1="0" y1="60" x2="600" y2="60"></line>
+          <line class="grid" x1="0" y1="120" x2="600" y2="120"></line>
+          <path class="area" d="M0,120 L60,112 L120,118 L180,96 L240,101 L300,84 L360,90 L420,70 L480,76 L540,52 L600,44 L600,180 L0,180 Z"></path>
+          <path class="line" d="M0,120 L60,112 L120,118 L180,96 L240,101 L300,84 L360,90 L420,70 L480,76 L540,52 L600,44"></path>
+        </svg>
+      </div>
+
+      <dl class="stats">
+        <div class="stat"><dt>Cash available</dt><dd>$5,000.00</dd></div>
+        <div class="stat"><dt>Invested</dt><dd>$2,959.20</dd></div>
+        <div class="stat"><dt>Total gain</dt><dd class="up">+$249.20</dd></div>
+        <div class="stat"><dt>Positions</dt><dd>2</dd></div>
+      </dl>
+
+      <div class="split">
+        <section class="panel" aria-labelledby="holdings-h">
+          <h2 id="holdings-h">Holdings</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Asset</th>
+                  <th>Shares</th>
+                  <th>Price</th>
+                  <th>Value</th>
+                  <th>Return</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><div class="asset"><strong>IDX</strong><small>Global Index Fund</small></div></td>
+                  <td>12.00</td>
+                  <td>$142.80</td>
+                  <td>$1,713.60</td>
+                  <td class="up">+$193.60</td>
+                </tr>
+                <tr>
+                  <td><div class="asset"><strong>TEC</strong><small>Technology Leaders</small></div></td>
+                  <td>4.00</td>
+                  <td>$311.40</td>
+                  <td>$1,245.60</td>
+                  <td class="up">+$55.60</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="trade-h">
+          <h2 id="trade-h">Place an order</h2>
+          <form class="form" action="#overview">
+            <label>Order type
+              <select name="side" required>
+                <option value="buy">Buy</option>
+                <option value="sell">Sell</option>
+              </select>
+            </label>
+            <label>Asset
+              <select name="asset" required>
+                <option value="IDX">IDX: Global Index Fund ($142.80)</option>
+                <option value="BND">BND: Treasury Bond ETF ($98.15)</option>
+                <option value="TEC">TEC: Technology Leaders ($311.40)</option>
+                <option value="GRN">GRN: Clean Energy Fund ($54.62)</option>
+              </select>
+            </label>
+            <label>Shares
+              <input type="number" name="shares" min="0.01" step="0.01" placeholder="0.00" inputmode="decimal" required>
+            </label>
+            <button class="primary" type="submit">Place order</button>
+          </form>
+        </section>
+      </div>
+
+      <p class="note">Demo only. Prices are sample data. Forms are not connected to a server, so nothing is saved.</p>
+    </section>
+
+    <!-- DEPOSIT PAGE -->
+    <section class="page" id="deposit" aria-labelledby="dep-h">
+      <a class="back" href="#overview">Back to overview</a>
+      <h1 id="dep-h">Deposit funds</h1>
+      <p class="muted">Add money to your cash balance.</p>
+      <div class="panel narrow" style="margin-top:24px">
+        <form class="form" action="#deposit">
+          <label>Amount (USD)
+            <input type="number" name="amount" min="1" step="0.01" placeholder="0.00" inputmode="decimal" required>
+          </label>
+          <label>From
+            <select name="from">
+              <option>Bank account ending 4821</option>
+              <option>Debit card ending 9034</option>
+            </select>
+          </label>
+          <button class="primary" type="submit">Deposit funds</button>
+        </form>
