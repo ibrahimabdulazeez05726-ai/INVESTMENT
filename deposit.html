@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deposit · Fixed-Term Investments</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <p class="brand">Fixed-Term Investments</p>
+    <nav aria-label="Pages">
+    <ol>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="register.html">Register</a></li>
+    <li><a href="login.html">Login</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+    <li><a href="plans.html">Investment Plans</a></li>
+    <li><a href="investments.html">My Investments</a></li>
+    <li><a href="deposit.html" aria-current="page">Deposit</a></li>
+    <li><a href="withdraw.html">Withdraw</a></li>
+    <li><a href="transactions.html">Transaction History</a></li>
+    <li><a href="profile.html">Profile</a></li>
+    </ol>
+    </nav>
+  </aside>
+  <main class="main"><div class="wrap">
+
+<h1>Deposit funds</h1>
+<p>Add money to your wallet. You can invest it once it appears.</p>
+<form action="#" method="post">
+  <div class="field"><label for="amt">Amount (₦)</label><input id="amt" name="amount" type="number" min="1000" step="100" required><span class="hint">Minimum ₦1,000.</span></div>
+  <div class="field"><label for="method">Payment method</label><select id="method" name="method"><option>Bank transfer</option><option>Debit card</option></select></div>
+  <button class="btn" type="submit">Continue to payment</button>
+</form>
+
+  </div></main>
+</div>
+</body>
+</html>
